@@ -1,0 +1,13 @@
+[tools]
+python = "3.13.5"
+just = "latest"
+rust = "latest"
+
+[settings]
+experimental = true # to enable venv activation
+python.uv_venv_auto = "create|source"
+
+[env]
+MISE_CEILING_PATHS = "{{ config_root | dirname | canonicalize }}"
+
+_.python = {venv = {path = ".venv", create = true}}

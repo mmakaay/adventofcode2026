@@ -11,6 +11,12 @@ watch1:
     cd "{{invocation_directory()}}"
     watch -n 1 "./part1.py < example.txt"
 
+rust1:
+    #!/bin/bash
+    cd "{{invocation_directory()}}"
+    rustc part1.rs -o part1
+    ./part1 < input.txt
+
 golf1:
     #!/bin/bash
     cd "{{invocation_directory()}}"
@@ -40,4 +46,10 @@ run2:
     #!/bin/bash
     cd "{{invocation_directory()}}"
     ./part2.py < input.txt
+
+rust2:
+    #!/bin/bash
+    cd "{{invocation_directory()}}"
+    rustc part2.rs -o part2
+    ./part2 < input.txt
 

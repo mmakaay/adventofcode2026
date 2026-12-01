@@ -8,7 +8,7 @@ from operator import mul
 
 parts = map(int, sys.stdin)
 part_counts = Counter(parts)
-most_to_least = sorted(part_counts, key=part_counts.get, reverse=True)
-result = reduce(mul, most_to_least[0:3])
+most_common_3 = [p for p, _ in part_counts.most_common(3)]
+result = reduce(mul, most_common_3)
 
 print(result)
