@@ -1,0 +1,10 @@
+[project]
+name = "aoc-2026"
+version = "0.0.0"
+description = "Advent of Code 2026, Maurice Makaay"
+requires-python = "==3.13.5"
+dependencies = [
+    "pytest",
+    "pyright",
+]
+

@@ -58,3 +58,10 @@ rust2:
     rustc part2.rs -o part2
     ./part2 < input.txt
 
+
+# run pyright checks
+check:
+    #!/bin/bash
+    cd "{{invocation_directory()}}"
+    pyright test_part* part?.py
+

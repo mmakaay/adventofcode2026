@@ -11,3 +11,8 @@ python.uv_venv_auto = "create|source"
 MISE_CEILING_PATHS = "{{ config_root | dirname | canonicalize }}"
 
 _.python = {venv = {path = ".venv", create = true}}
+
+[[hooks.enter]]
+run = '''
+uv sync
+'''
