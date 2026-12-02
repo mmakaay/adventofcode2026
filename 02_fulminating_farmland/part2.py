@@ -48,13 +48,13 @@ def optimize_program(program: Program) -> Program:
         if not unvisited:
             return 0, []
 
-        candidates = []
-        for waypoint in unvisited:
-            distance, route = find_best(waypoint, frozenset(unvisited - {waypoint}))
-            candidates.append((
-                get_distance(current, waypoint) + distance,
-                [waypoint] + route,
-            ))
+        return max(
+            (get_distance(current, waypoint) + distance, [waypoint] + route)
+            for waypoint in unvisited
+            for distance, route in [
+                find_best(waypoint, frozenset(unvisited - {waypoint}))
+            ]
+        )
 
         # Because we use the distance as the first tuple element, sorting will
         # automatically be done based on that field. The route is only secondary

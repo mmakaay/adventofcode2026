@@ -1,55 +1,57 @@
+# Show this help
 help:
     @just --list
 
+# pytest -v -v
 test:
-    pytest -v -v
-
-test1:
     #!/bin/bash
     cd "{{invocation_directory()}}"
-    ./part1.py < example.txt
+    watch -n 1 "pytest -v -v"
 
-watch1:
+# part1.py < input.txt
+example1:
     #!/bin/bash
     cd "{{invocation_directory()}}"
-    watch -n 1 "./part1.py < example.txt"
+    watch -n 1 "python3 ./part1.py < input.txt"
 
+# part1.rs < input.txt
 rust1:
     #!/bin/bash
     cd "{{invocation_directory()}}"
     rustc part1.rs -o part1
     ./part1 < input.txt
 
+# golf1.py < input.txt
 golf1:
     #!/bin/bash
     cd "{{invocation_directory()}}"
     watch -n 1 "python3 ./golf1.py < input.txt"
 
+# part1.py < input.txt
 run1:
     #!/bin/bash
     cd "{{invocation_directory()}}"
-    ./part1.py < input.txt
+    watch -n 1 "python3 ./part1.py < input.txt"
 
-test2:
+# part2.py < example.txt
+example2:
     #!/bin/bash
     cd "{{invocation_directory()}}"
-    ./part2.py < example.txt
+    watch -n 1 "python3 ./part2.py < example.txt"
 
-watch2:
-    #!/bin/bash
-    cd "{{invocation_directory()}}"
-    watch -n 1 "./part2.py < example.txt"
-
+# golf2.py < input.txt
 golf2:
     #!/bin/bash
     cd "{{invocation_directory()}}"
     watch -n 1 "python3 ./golf2.py < input.txt"
 
+# part2.py < input.txt
 run2:
     #!/bin/bash
     cd "{{invocation_directory()}}"
-    ./part2.py < input.txt
+    watch -n 1 "python3 ./part2.py < input.txt"
 
+# part2.rs < input.txt
 rust2:
     #!/bin/bash
     cd "{{invocation_directory()}}"
