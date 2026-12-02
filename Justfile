@@ -1,6 +1,9 @@
 help:
     @just --list
 
+test:
+    pytest -v -v
+
 test1:
     #!/bin/bash
     cd "{{invocation_directory()}}"
