@@ -2,17 +2,17 @@
 help:
     @just --list
 
-# pytest -v -v
+# pytest -x
 test:
     #!/bin/bash
     cd "{{invocation_directory()}}"
-    watch -n 1 "pytest -v -v"
+    watch -c -n 1 "pytest --color yes -x"
 
 # part1.py < input.txt
 example1:
     #!/bin/bash
     cd "{{invocation_directory()}}"
-    watch -n 1 "python3 ./part1.py < input.txt"
+    watch -c -n 1 "python3 ./part1.py < example.txt"
 
 # part1.rs < input.txt
 rust1:
@@ -25,31 +25,31 @@ rust1:
 golf1:
     #!/bin/bash
     cd "{{invocation_directory()}}"
-    watch -n 1 "python3 ./golf1.py < input.txt"
+    watch -c -n 1 "python3 ./golf1.py < input.txt"
 
 # part1.py < input.txt
 run1:
     #!/bin/bash
     cd "{{invocation_directory()}}"
-    watch -n 1 "python3 ./part1.py < input.txt"
+    watch -c -n 1 "python3 ./part1.py < input.txt"
 
 # part2.py < example.txt
 example2:
     #!/bin/bash
     cd "{{invocation_directory()}}"
-    watch -n 1 "python3 ./part2.py < example.txt"
+    watch -c -n 1 "python3 ./part2.py < example.txt"
 
 # golf2.py < input.txt
 golf2:
     #!/bin/bash
     cd "{{invocation_directory()}}"
-    watch -n 1 "python3 ./golf2.py < input.txt"
+    watch -c -n 1 "python3 ./golf2.py < input.txt"
 
 # part2.py < input.txt
 run2:
     #!/bin/bash
     cd "{{invocation_directory()}}"
-    watch -n 1 "python3 ./part2.py < input.txt"
+    watch -c -n 1 "python3 ./part2.py < input.txt"
 
 # part2.rs < input.txt
 rust2:
