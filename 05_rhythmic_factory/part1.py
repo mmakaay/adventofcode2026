@@ -4,22 +4,14 @@ from typing import Callable
 from itertools import product
 
 ButtonFunction = Callable[[int], int]
-ButtonName = str
-Button = tuple[ButtonName, ButtonFunction]
-Buttons = list[Button]
+Buttons = list[ButtonFunction]
 
 
 def main():
     buttons = read_buttons()
+    options = find_options_with_x_presses(buttons, 3)
 
-    all_options = (
-        find_options_with_x_presses(buttons, 0) |
-        find_options_with_x_presses(buttons, 1) |
-        find_options_with_x_presses(buttons, 2) |
-        find_options_with_x_presses(buttons, 3)
-    )
-
-    print(sum(all_options))
+    print(sum(options))
 
 
 def read_buttons() -> Buttons:
@@ -40,26 +32,26 @@ def parse_buttons(inputs: str) -> Buttons:
             b = int(name[3])
             func = lambda x, a=a, b=b: int(str(x).replace(str(a), str(b)))
         elif name == "oct":
-            func = lambda x: int(oct(x)[2:])
+            func = lambda x: int('%o'%x)
         elif name == "bksp":
-            func = lambda x: 0 if x < 10 else int(str(x)[:-1])
+            func = lambda x: x//10
         else:
             value = int(name)
             func = lambda x,  value=value: x * 10 + value
 
-        buttons.append((name, func))
+        buttons.append(func)
 
     return buttons
 
 
 def find_options_with_x_presses(buttons: Buttons, x: int) -> set[int]:
-    options: set[int] = set()
-    for presses in product(buttons, repeat=x):    
-        value = 0
-        for name, button_function in presses:
-            value = button_function(value)
-        options.add(value)
-
+    options = {0}
+    for _ in range(x):
+        options |= {
+            button_function(value)
+            for value in options
+            for button_function in buttons
+        }
     return options
 
 
