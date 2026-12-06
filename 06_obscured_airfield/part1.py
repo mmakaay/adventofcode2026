@@ -2,7 +2,6 @@
 
 import sys
 from copy import deepcopy
-from math import sqrt
 
 Light= int
 Connections = dict[Light, set[Light]]
@@ -39,7 +38,7 @@ def trace_circumference(connections: Connections) -> tuple[list[Light], Connecti
     """
     connections = deepcopy(connections) 
 
-    # Border lights have 2 (corner) or 3 (side) neighbours; inner lights have 4.
+    # Border lights have 2 (corner) or 3 (side) neighbours, inner lights have 4.
     unvisited = {light for light, neighbours in connections.items() if len(neighbours) <= 3}
 
     # Special case: a 1x1 grid.
@@ -47,7 +46,8 @@ def trace_circumference(connections: Connections) -> tuple[list[Light], Connecti
         return list(unvisited), {}
 
     # Pick a corner and trace the circumference.
-    start = next(light for light in unvisited if len(connections[light]) == 2)
+    start = next(light for light in sorted(unvisited) if len(connections[light]) == 2)
+
     unvisited.remove(start)
     circumference = [start]
     while unvisited:

@@ -42,7 +42,7 @@ def test_trace_circumference(example):
 
     circumference, connections = trace_circumference(connections)
 
-    assert circumference == [7, 8, 3, 1, 4, 9, 2, 5]
+    assert circumference == [2, 9, 4, 1, 3, 8, 7, 5]
     assert connections == {6: set()}
 
 
