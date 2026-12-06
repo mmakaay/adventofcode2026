@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 
 import sys
-from typing import Iterator
+from collections.abc import Iterator, Iterable
 from copy import deepcopy
 from math import isqrt
 
@@ -27,7 +27,7 @@ def read_connections_map() -> Connections:
     return build_connections_map(sys.stdin)
 
 
-def build_connections_map(instructions: list[str]) -> Connections:
+def build_connections_map(instructions: Iterable[str]) -> Connections:
     connections: Connections = {}
     for instruction in instructions:
         light, *connected_to = map(int, instruction.replace("-", ",").split(","))

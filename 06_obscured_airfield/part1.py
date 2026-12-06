@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 
 import sys
+from collections.abc import Iterable
 from copy import deepcopy
 
 Light= int
@@ -19,7 +20,7 @@ def read_connections_map() -> Connections:
     return build_connections_map(sys.stdin)
 
 
-def build_connections_map(instructions: list[str]) -> Connections:
+def build_connections_map(instructions: Iterable[str]) -> Connections:
     connections: Connections = {}
     for instruction in instructions:
         light, *connected_to = map(int, instruction.replace("-", ",").split(","))
@@ -63,7 +64,8 @@ def trace_circumference(connections: Connections) -> tuple[list[Light], Connecti
     return circumference, connections
 
 
-def find_midpoint(connections: Connections) -> Grid:
+def find_midpoint(connections: Connections) -> Light:
+    circumference: list[Light] = []
     while connections:
         circumference, connections = trace_circumference(connections)
     return circumference.pop()
