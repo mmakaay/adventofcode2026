@@ -6,5 +6,12 @@ requires-python = "==3.13.5"
 dependencies = [
     "pytest",
     "pyright",
+    "pytest-asyncio",
+    "sympy", # for day 7
 ]
+
+[tool.pytest.ini_options]
+addopts = "--tb=short -q"
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 
