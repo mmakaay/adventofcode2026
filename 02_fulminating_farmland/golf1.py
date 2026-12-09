@@ -1,3 +1,3 @@
-s="oygbvr"*1024;p=0
-for c in input():p=s.find(c,p+1)
-print(p+1)
+p=1
+for c in input():p=("oygbvr"*1024).find(c,p)+1
+print(p)
