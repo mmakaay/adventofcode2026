@@ -1,7 +1,7 @@
-import re;C={}
+import re;C={};p=C.setdefault
 for i in open(0):
  l,*c=re.findall(r"\d+",i)
- for t in c:C.setdefault(l,set()).add(t);C.setdefault(t,set()).add(l)
+ for t in c:p(l,set()).add(t);p(t,set()).add(l)
 Q=list(D:={"2026":0})
 for u in Q:
  for v in C[u]-D.keys():D[v]=D[u]+1;Q+=[v]
