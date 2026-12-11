@@ -29,12 +29,8 @@ def board() -> Board:
 
 
 def test_parse_board(board):
-    width, height, candidates = board
-    assert width == 10
-    assert height == 10
-
-    # Every cell is on the board.
-    assert len(candidates) == width * height
+    # Every cell of the 10x10 grid is on the board.
+    assert set(board) == {(x, y) for x in range(10) for y in range(10)}
 
     # Cells from the input have their shape as the only candidate.
     known = {
@@ -46,10 +42,10 @@ def test_parse_board(board):
         (3, 8): 12, (6, 8): 3, (8, 8): 3
     }
     for pos, shape in known.items():
-        assert candidates[pos] == {shape}
+        assert board[pos] == {shape}
 
     # Empty cells can still hold any trace shape.
-    for pos, options in candidates.items():
+    for pos, options in board.items():
         if pos not in known:
             assert options == set(TRACE_SHAPES)
 

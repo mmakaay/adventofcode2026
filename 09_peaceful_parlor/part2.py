@@ -29,10 +29,8 @@ def connect_all_traces(board: Board) -> None:
     """
     Resolves all trace shapes. The board is updated in-place.
     """
-    _, _, candidates = board
-
     # Start with logic only, adding obvious unambiguous connections
-    # by eliminating impossible trace shape candidates.
+    # by eliminating impossible trace shape options.
     if not propagate_connections(board):
         raise ValueError("Board cannot be resolved")
 
@@ -40,21 +38,21 @@ def connect_all_traces(board: Board) -> None:
     # for which multiple trace shapes would fit. These need some more work for
     # resolving. Start by finding all undecided side by side connected groups
     # of cells .
-    groups = find_undecided_groups(candidates)
+    groups = find_undecided_groups(board)
 
     # For each group of cells, generate a list of possible trace layouts.
     group_options = [
-        enumerate_group_options(candidates, group)
+        enumerate_group_options(board, group)
         for group in groups
     ]
 
     # Create a LoopTracker that we can use to combine partial traces, and
     # to find if we found a full loop.
-    all_trace_cells = [pos for pos, options in candidates.items() if options != {N}]
+    all_trace_cells = [pos for pos, options in board.items() if options != {N}]
     tracker = LoopTracker(all_trace_cells)
 
     # Connect all edges that were already decided upon above in the tracker.
-    for a, b in decided_edges(candidates):
+    for a, b in decided_edges(board):
         if not tracker.join(a, b):
             # Should not happen, it's Advent of Code.
             raise ValueError("Fixed traces already contain a closed loop")
@@ -68,10 +66,10 @@ def connect_all_traces(board: Board) -> None:
     # Update the board with the fixed traces.
     for fixes in fixes_for_groups:
         for pos, shape in fixes.items():
-            candidates[pos] = {shape}
+            board[pos] = {shape}
 
 
-def find_undecided_groups(candidates: Candidates) -> list[Group]:
+def find_undecided_groups(board: Board) -> list[Group]:
     """
     Returns groups of cells that still have more than one shape option.
     Cells are in the same group when they touch side by side (diagonal
@@ -81,7 +79,7 @@ def find_undecided_groups(candidates: Candidates) -> list[Group]:
     earlier one. Filling in the cells in this order lets bad choices be
     rejected early, see enumerate_group_options().
     """
-    undecided = {pos for pos, options in candidates.items() if len(options) > 1}
+    undecided = {pos for pos, options in board.items() if len(options) > 1}
     groups: list[Group] = []
 
     while undecided:
@@ -102,7 +100,7 @@ def find_undecided_groups(candidates: Candidates) -> list[Group]:
     return groups
 
 
-def enumerate_group_options(candidates: Candidates, group: Group) -> list[GroupOption]:
+def enumerate_group_options(board: Board, group: Group) -> list[GroupOption]:
     """
     Returns every way to fill the group with shapes that fit each other.
     Fit with the decided cells around the group is already guaranteed by
@@ -140,7 +138,7 @@ def enumerate_group_options(candidates: Candidates, group: Group) -> list[GroupO
 
         # Traverse all possible shape options though the group cells.
         pos = group[index]
-        for shape in candidates[pos]:
+        for shape in board[pos]:
             if fits(pos, shape):
                 assignment[pos] = shape
                 assign(index + 1)
@@ -164,10 +162,10 @@ def has_closed_loop(cells: GroupOption) -> bool:
     return any(not tracker.join(a, b) for a, b in edges_of(cells, cells))
 
 
-def decided_edges(candidates: Candidates) -> list[Edge]:
+def decided_edges(board: Board) -> list[Edge]:
     decided = {
         pos: next(iter(options))
-        for pos, options in candidates.items()
+        for pos, options in board.items()
         if len(options) == 1
     }
     return edges_of(decided, decided)
