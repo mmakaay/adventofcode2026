@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
 
 import sys
+from collections import deque
+from collections.abc import Container
+
 from boardlib import *
 from looptracker import LoopTracker
-from collections import deque
-from collections.abc import Container, Iterable
-from itertools import product
-from typing import Literal
 
 Group = list[Position]
 GroupOption = dict[Position, Shape]
@@ -41,10 +40,7 @@ def connect_all_traces(board: Board) -> None:
     groups = find_undecided_groups(board)
 
     # For each group of cells, generate a list of possible trace layouts.
-    group_options = [
-        enumerate_group_options(board, group)
-        for group in groups
-    ]
+    group_options = [enumerate_group_options(board, group) for group in groups]
 
     # Create a LoopTracker that we can use to combine partial traces, and
     # to find if we found a full loop.
@@ -164,9 +160,7 @@ def has_closed_loop(cells: GroupOption) -> bool:
 
 def decided_edges(board: Board) -> list[Edge]:
     decided = {
-        pos: next(iter(options))
-        for pos, options in board.items()
-        if len(options) == 1
+        pos: next(iter(options)) for pos, options in board.items() if len(options) == 1
     }
     return edges_of(decided, decided)
 
@@ -199,10 +193,7 @@ def fix_connections(
     # A group cell connects to other group cells or to decided cells
     # around the group. All of these are trace cells known to the tracker.
     group_edges: list[list[list[Edge]]] = [
-        [
-            edges_of(option, tracker.parent)
-            for option in options
-        ]
+        [edges_of(option, tracker.parent) for option in options]
         for options in group_options
     ]
 
@@ -252,7 +243,7 @@ def fix_connections(
                     break
 
         # Recurse into each set of options for the best group found, to find
-        # the combination of groups that yields the required loop. 
+        # the combination of groups that yields the required loop.
         remaining.remove(best_group)
         for i in best_options:
             edges = group_edges[best_group][i]

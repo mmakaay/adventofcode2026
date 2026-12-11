@@ -1,6 +1,6 @@
-import sys
-from boardlib import *
 from collections.abc import Iterable
+
+from boardlib import *
 
 
 class LoopTracker:

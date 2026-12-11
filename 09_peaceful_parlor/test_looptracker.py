@@ -12,6 +12,7 @@ because the solution must be one single big loop.
 """
 
 import pytest
+
 from part2 import LoopTracker
 
 # A 2x2 square: the smallest possible loop.
@@ -34,9 +35,7 @@ SQUARE_EDGES = [
 #   ┗┛┗┛
 TWO_SQUARES = [(x, y) for y in range(2) for x in range(4)]
 LEFT_SQUARE_EDGES = SQUARE_EDGES
-RIGHT_SQUARE_EDGES = [
-    ((x + 2, y), (bx + 2, by)) for (x, y), (bx, by) in SQUARE_EDGES
-]
+RIGHT_SQUARE_EDGES = [((x + 2, y), (bx + 2, by)) for (x, y), (bx, by) in SQUARE_EDGES]
 
 
 @pytest.fixture
@@ -47,6 +46,7 @@ def square() -> LoopTracker:
 # --------------------------------------------------------------------------
 # Starting state
 # --------------------------------------------------------------------------
+
 
 def test_every_cell_starts_as_its_own_set(square):
     for cell in SQUARE:
@@ -61,6 +61,7 @@ def test_every_cell_starts_as_its_own_set(square):
 # --------------------------------------------------------------------------
 # Joining sets
 # --------------------------------------------------------------------------
+
 
 def test_join_puts_two_cells_in_the_same_set(square):
     assert square.join((0, 0), (1, 0))
@@ -102,6 +103,7 @@ def test_history_records_the_attached_root(square):
 # Closing loops
 # --------------------------------------------------------------------------
 
+
 def test_closing_the_loop_through_every_cell_is_allowed(square):
     for a, b in SQUARE_EDGES[:3]:
         assert square.join(a, b)
@@ -135,10 +137,7 @@ def test_a_board_of_two_separate_loops_is_never_accepted():
     and at that moment it does not hold every cell.
     """
     tracker = LoopTracker(TWO_SQUARES)
-    results = [
-        tracker.join(a, b)
-        for a, b in LEFT_SQUARE_EDGES + RIGHT_SQUARE_EDGES
-    ]
+    results = [tracker.join(a, b) for a, b in LEFT_SQUARE_EDGES + RIGHT_SQUARE_EDGES]
 
     assert results.count(False) == 2
     assert tracker.closed is False
@@ -161,6 +160,7 @@ def test_only_one_loop_can_be_closed(square):
 # Undo, for backtracking
 # --------------------------------------------------------------------------
 
+
 def test_undo_reverses_joins_in_reverse_order(square):
     # Create 3 connected traces.
     square.join((0, 0), (1, 0))
@@ -168,9 +168,9 @@ def test_undo_reverses_joins_in_reverse_order(square):
 
     # First undo must undo the second join from above.
     square.undo(1)
-    assert square.find((0, 0)) == square.find((1, 0)) # first is still joined
+    assert square.find((0, 0)) == square.find((1, 0))  # first is still joined
     assert square.size[square.find((0, 0))] == 2
-    assert square.find((1, 1)) == (1, 1) #  Second is disjoined
+    assert square.find((1, 1)) == (1, 1)  #  Second is disjoined
 
     # Second undo must undo the first join.
     square.undo(1)
@@ -203,6 +203,7 @@ def test_undo_restores_the_exact_previous_state(square):
 # --------------------------------------------------------------------------
 # apply(): all edges or none
 # --------------------------------------------------------------------------
+
 
 def test_apply_joins_all_provided_edges(square):
     assert square.apply(SQUARE_EDGES)

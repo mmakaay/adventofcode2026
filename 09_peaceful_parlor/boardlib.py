@@ -1,6 +1,5 @@
 from collections import deque
-from collections.abc import Container, Iterable
-from typing import Literal
+from collections.abc import Iterable
 
 X = Y = int
 Position = tuple[X, Y]
@@ -10,27 +9,27 @@ Board = dict[Position, set[Shape]]
 Edge = tuple[Position, Position]
 PrintTime = int
 
-U = 0b1000 # Up
-D = 0b0100 # Down
-L = 0b0010 # Left
-R = 0b0001 # Right
-N = 0b0000 # No connection options
+U = 0b1000  # Up
+D = 0b0100  # Down
+L = 0b0010  # Left
+R = 0b0001  # Right
+N = 0b0000  # No connection options
 
 PROPAGATION_DIRECTIONS = (
     # x  y conn opposite conn
     (-1, 0, L, R),
-    ( 1, 0, R, L),
-    ( 0,-1, U, D),
-    ( 0, 1, D, U),
+    (1, 0, R, L),
+    (0, -1, U, D),
+    (0, 1, D, U),
 )
 
 TRACE_SHAPES: tuple[Shape, ...] = (
-    U | D, # ┃
-    L | R, # ━
-    D | R, # ┏
-    D | L, # ┓
-    U | R, # ┗
-    U | L, # ┛
+    U | D,  # ┃
+    L | R,  # ━
+    D | R,  # ┏
+    D | L,  # ┓
+    U | R,  # ┗
+    U | L,  # ┛
 )
 
 PARSE_MAP: dict[str, Shape] = {
@@ -42,6 +41,7 @@ PARSE_MAP: dict[str, Shape] = {
     "L": U | R,
     "J": U | L,
 }
+
 
 def parse_board(lines: Iterable[str]) -> Board:
     """
@@ -86,8 +86,7 @@ def supported_options(board: Board, pos: Position) -> set[Shape]:
             # If the neighbour is on the board then reject the shape if the
             # neighbour has no shape candidates that can connect to this shape.
             elif not any(
-                bool(shape & conn) == bool(n & opposite)
-                for n in board[neighbour]
+                bool(shape & conn) == bool(n & opposite) for n in board[neighbour]
             ):
                 return False
         return True
@@ -128,10 +127,10 @@ def propagate_connections(board: Board) -> bool:
 
 
 PRINT_TIME: dict[Shape, PrintTime] = {
-    U | D: 2,   # ┃
-    L | R: 3,   # ━
-    D | R: 5,   # ┏
-    D | L: 7,   # ┓
+    U | D: 2,  # ┃
+    L | R: 3,  # ━
+    D | R: 5,  # ┏
+    D | L: 7,  # ┓
     U | R: 11,  # ┗
     U | L: 13,  # ┛
 }
