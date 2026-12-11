@@ -1,15 +1,12 @@
 from collections import deque
 from collections.abc import Container, Iterable
-from itertools import product
 from typing import Literal
 
 Width = Height = X = Y = int
 Position = tuple[X, Y]
-Element = int
 Shape = int
-Elements = dict[Position, Shape]
-Board = tuple[Width, Height, Elements]
 Candidates = dict[Position, set[Shape]]
+Board = tuple[Width, Height, Candidates]
 Edge = tuple[Position, Position]
 PrintTime = int
 
@@ -48,38 +45,40 @@ PARSE_MAP: dict[str, Shape] = {
 }
 
 def parse_board(lines: Iterable[str]) -> Board:
+    """
+    Builds the board, mapping each grid position to its candidate trace
+    shapes. When the shape is already known for a cell, then only that
+    shape is stored. An empty cell can still hold any trace shape.
+    """
     height: Height = 0
     width: Width = 0
-    elements: Elements = {}
+    candidates: Candidates = {}
     for y, row in enumerate(map(str.strip, lines)):
         height += 1
         width = 0
         for x, cell in enumerate(row):
             width += 1
-            if cell != ".":
-                elements[(x, y)] = PARSE_MAP[cell]
+            if cell == ".":
+                candidates[(x, y)] = set(TRACE_SHAPES)
+            else:
+                candidates[(x, y)] = {PARSE_MAP[cell]}
 
-    return (width, height, elements)
+    return (width, height, candidates)
 
 
-def build_candidates(board: Board) -> Candidates:
+def decided_shape(options: set[Shape]) -> Shape | None:
     """
-    Builds a dict, mapping each grid position to its candidate trace shapes.
-    When the shape is already known for a cell, then store only that shape.
+    Returns the shape for a cell when only one option is left, None otherwise.
     """
-    w, h, e = board
-    return {
-        (x, y): {e[(x, y)]} if (x, y) in e else set(TRACE_SHAPES)
-        for x, y in product(range(w), range(h))
-    }
+    return next(iter(options)) if len(options) == 1 else None
 
 
-def supported_options(board: Board, candidates: Candidates, pos: Position) -> set[Shape]:
+def supported_options(board: Board, pos: Position) -> set[Shape]:
     """
     Returns the options for a cell that are compatible with at least one
     candidate option of each neighbour (and don't leave the board).
     """
-    w, h, _ = board
+    w, h, candidates = board
     x, y = pos
 
     def shape_fits(shape: Shape) -> bool:
@@ -103,15 +102,15 @@ def supported_options(board: Board, candidates: Candidates, pos: Position) -> se
     return {shape for shape in candidates[pos] if shape_fits(shape)}
 
 
-def propagate_connections(board: Board, candidates: Candidates) -> bool:
+def propagate_connections(board: Board) -> bool:
     """
     Eliminates options until nothing changes. Only the neighbours of a
     cell whose options shrank are re-examined.
 
-    The candidates data are modified in-place.
+    The board's candidates are modified in-place.
     Returns False if a contradiction was found.
     """
-    w, h, _ = board
+    w, h, candidates = board
     queue = deque(candidates.keys())
     queued = set(queue)
 
@@ -119,7 +118,7 @@ def propagate_connections(board: Board, candidates: Candidates) -> bool:
         pos = queue.popleft()
         queued.discard(pos)
 
-        valid = supported_options(board, candidates, pos)
+        valid = supported_options(board, pos)
         if valid == candidates[pos]:
             continue
         if not valid:
@@ -148,12 +147,13 @@ PRINT_TIME: dict[Shape, PrintTime] = {
 
 
 def compute_print_time(board: Board) -> PrintTime:
-    w, h, elements = board
+    _, _, candidates = board
     print_time: PrintTime = 0
 
-    for (x, y), element in elements.items():
-        if element in PRINT_TIME:
-            base_print_time = PRINT_TIME[element]
+    for (x, y), options in candidates.items():
+        shape = decided_shape(options)
+        if shape in PRINT_TIME:
+            base_print_time = PRINT_TIME[shape]
             position_factor = 1 + y + x * 1_000
             time_for_element = base_print_time * position_factor
             print_time += time_for_element
@@ -178,15 +178,18 @@ def display_board(board: Board):
 
 
 def format_board(board: Board) -> list[str]:
-    w, h, elements = board
+    """
+    Formats the board, showing undecided cells as "∙".
+    """
+    w, h, candidates = board
 
     lines: list[str] = []
     for y in range(h):
         line = ["∙"] * w
         for x in range(w):
-            pos = (x, y)
-            if pos in elements:
-                line[x] = DISPLAY_MAP.get(elements[pos], chr(elements[pos]))
+            shape = decided_shape(candidates[(x, y)])
+            if shape is not None:
+                line[x] = DISPLAY_MAP[shape]
         lines.append("".join(line))
 
     return lines

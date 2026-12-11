@@ -6,6 +6,7 @@ from part1 import (
     propagate_connections,
     compute_print_time,
     Board,
+    TRACE_SHAPES,
 )
 
 
@@ -28,10 +29,15 @@ def board() -> Board:
 
 
 def test_parse_board(board):
-    width, height, elements = board
+    width, height, candidates = board
     assert width == 10
     assert height == 10
-    assert elements == {
+
+    # Every cell is on the board.
+    assert len(candidates) == width * height
+
+    # Cells from the input have their shape as the only candidate.
+    known = {
         (1, 1): 12, (3, 1): 5, (6, 1): 12, (2, 2): 12,
         (7, 2): 3, (3, 3): 9, (5, 3): 5, (6, 3): 3,
         (9, 3): 10, (0, 4): 9, (4, 4): 0, (8, 4): 3,
@@ -39,11 +45,32 @@ def test_parse_board(board):
         (4, 6): 9, (7, 6): 12, (0, 7): 12, (2, 8): 12,
         (3, 8): 12, (6, 8): 3, (8, 8): 3
     }
- 
+    for pos, shape in known.items():
+        assert candidates[pos] == {shape}
+
+    # Empty cells can still hold any trace shape.
+    for pos, options in candidates.items():
+        if pos not in known:
+            assert options == set(TRACE_SHAPES)
+
+
+def test_format_board_shows_undecided_cells_as_dots(board):
+    assert format_board(board) == [
+        "∙∙∙∙∙∙∙∙∙∙",
+        "∙┃∙┏∙∙┃∙∙∙",
+        "∙∙┃∙∙∙∙━∙∙",
+        "∙∙∙┗∙┏━∙∙┛",
+        "┗∙∙∙░∙∙∙━∙",
+        "∙∙∙∙∙━∙∙∙┃",
+        "∙∙┓░┗∙∙┃∙∙",
+        "┃∙∙∙∙∙∙∙∙∙",
+        "∙∙┃┃∙∙━∙━∙",
+        "∙∙∙∙∙∙∙∙∙∙",
+    ]
+
 
 def test_propagate_connections(board):
-    while propagate_connections(board):
-        pass
+    assert propagate_connections(board)
 
     assert format_board(board) == [
         "┏┓┏━∙∙∙∙∙┓",
@@ -65,9 +92,15 @@ def test_compute_print_time_for_tiny_example():
     assert print_time == 50104
 
 
+def test_propagate_connections_detects_contradiction():
+    # On a board of a single row, every trace shape points off the board:
+    # ━ to the left or right, all other shapes up or down.
+    board = parse_board([".."])
+    assert not propagate_connections(board)
+
+
 def test_compute_print_time(board):
-    while propagate_connections(board):
-        pass
+    assert propagate_connections(board)
     print_time = compute_print_time(board)
 
     assert print_time == 1853455

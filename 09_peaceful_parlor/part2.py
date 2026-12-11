@@ -26,11 +26,14 @@ def read_board() -> Board:
 
 
 def connect_all_traces(board: Board) -> None:
-    candidates = build_candidates(board)
+    """
+    Resolves all trace shapes. The board is updated in-place.
+    """
+    _, _, candidates = board
 
     # Start with logic only, adding obvious unambiguous connections
     # by eliminating impossible trace shape candidates.
-    if not propagate_connections(board, candidates):
+    if not propagate_connections(board):
         raise ValueError("Board cannot be resolved")
 
     # After applying logic, there might still be groups of empty cells left
@@ -63,13 +66,9 @@ def connect_all_traces(board: Board) -> None:
         raise ValueError("Board cannot be resolved")
 
     # Update the board with the fixed traces.
-    _, _, elements = board
-    for pos, options in candidates.items():
-        if len(options) == 1:
-            elements[pos] = next(iter(options))
     for fixes in fixes_for_groups:
         for pos, shape in fixes.items():
-            elements[pos] = shape
+            candidates[pos] = {shape}
 
 
 def find_undecided_groups(candidates: Candidates) -> list[Group]:
