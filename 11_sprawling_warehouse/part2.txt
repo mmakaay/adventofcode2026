@@ -1,0 +1,123 @@
+Forward:
+
+acc = acc + 48 if acc < 460
+acc = 1538 - acc
+acc = 2109 - acc if acc > 1055
+acc = acc + 513
+acc = acc + -8 if acc > 1554
+acc = 3937 - acc
+acc = 4773 - acc if acc > 2385
+acc = acc + 1 if acc > 2380
+acc = 4765 - acc if acc < 2382
+acc = acc + -1 if acc < 2384
+acc = 4769 - acc if acc < 2385
+acc = acc + -359
+
+Reverse operators:
+
+acc = acc + value
+new = old + value  =>  old = new - value
+                       acc = acc - value
+
+acc = value - acc
+new = value - old  =>  old = value - new 
+                       acc = value - acc
+
+Forward result:
+acc = 10          10
+acc = 200 - acc   190
+acc = acc + 20    210
+acc = 210
+
+In reverse, based on above formulas:
+acc = 210         210
+acc = acc - 20    190
+acc = 200 - acc   10
+acc = 10
+
+Reverse conditionals:
+
+Ah, the fun part here, is that in reverse, the conditionals result in multiple options.
+Example: forward options for acc = acc + 5 if acc < 22
+
+  - ... earlier options ...
+  - acc = 16  =>  21
+  - acc = 17  =>  22
+  - acc = 18  =>  23
+  - acc = 19  =>  24
+  - acc = 20  =>  25
+  - acc = 21  =>  26
+  - acc = 22  =>       22
+  - acc = 23  =>       23
+  - acc = 24  =>       24
+  - ... later options ...
+
+We can't make it a simple 1-to-1 computation, but need to expand into multiple options.
+The acc value to reach is known, 22 for example. In that case, there are two options for the previous value of acc: 17 and 22. When we map this in reverse lookup:
+
+  - ...
+  - acc = 19  =>  [14    ]
+  - acc = 20  =>  [15    ]
+  - acc = 21  =>  [16    ]
+  - acc = 22  =>  [17, 22]
+  - acc = 23  =>  [18, 23]
+  - acc = 24  =>  [19, 24]
+  - acc = 25  =>  [20, 25]
+  - acc = 26  =>  [21, 26]
+  - acc = 27  =>  [    27]
+  - acc = 28  =>  [    28]
+  - acc = 29  =>  [    29]
+  - ...
+
+So:
+
+  - include acc = acc - 5 if (acc - 5) < 22
+  - include acc = acc if acc >= 22
+
+Example: forward options for acc = acc + -5 if acc < 22
+
+  - ... earlier options ...
+  - acc = 16  =>  11
+  - acc = 17  =>  12
+  - acc = 18  =>  13
+  - acc = 19  =>  14
+  - acc = 20  =>  15
+  - acc = 21  =>  16   
+  - acc = 22  =>       22
+  - acc = 23  =>       23
+  - acc = 24  =>       24
+  - ... later options ...
+
+More general:
+
+  acc = acc + value if acc < border  =>  acc - value if (acc - value) < border
+                                         acc if acc >= border
+
+See what it does for acc > border.
+
+Example: forward options for acc = acc + 5 if acc > 22
+
+  - ... earlier options ...
+  - acc = 18  =>  18
+  - acc = 19  =>  19
+  - acc = 20  =>  20
+  - acc = 21  =>  21
+  - acc = 22  =>  22
+                    <--- [23:28] not possible
+  - acc = 23  =>  28 
+  - acc = 24  =>  29
+  - acc = 25  =>  30
+  - acc = 26  =>  31
+  - ... later options ...
+
+  acc = acc + value if acc < border  =>  acc - value if (acc - value) < border
+                                         acc if acc >= border
+
+Pling! In the reverse route, we should use intervals instead of single numbers.
+An interval can stay together to a previous step, or split up (as in the last
+example from above). Splitting an interval is a *lot* better than letting each
+individual number translate to possibly two parents. When there are two parents
+for a number, in the interval idea, we would get two overlapping interval, which
+we can collapse back into one.
+
+New part2.py coming up!
