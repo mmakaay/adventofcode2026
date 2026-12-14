@@ -87,7 +87,7 @@ def main():
         }
 
     west_to_east: frozenset[Heading] = frozenset({"W", "E"})
-    print(routes["T"][west_to_east] == 19472200)
+    print(routes["T"][west_to_east])
 
 
 def read_rooms() -> Rooms:
