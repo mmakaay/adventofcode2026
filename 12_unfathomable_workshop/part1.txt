@@ -1,0 +1,80 @@
+# Door connection investigation
+
+Looking at the example and real input data, it is clear that all
+the rooms have the same N, S, E, W doors, in the middle of the
+four sides of the mundane room. We don't need to consider every
+possible position on the border as a possible door.
+
+It would be great if the recursive rooms follow the same shape,
+since that would bring down our problem space by a lot. In the
+example we have 5x5 mundane rooms. If any of the subrooms could
+form a door in the recursed room, we could end up with 4 * 5 = 20
+doors. A level deeper, it would be 4 * 25 = 100, and this quickly
+explodes.
+
+I presume we get the same 4 door layout at every level. Let's do
+a quick check by manually expanding a level, simplifying the room
+mundane shapes for clarity. E.g. room 9 is a full blocker without
+routes through it, so I represent it with 100% #-filling.
+
+                       N
+           X     X     X     X     X
+         ##### ##.## ##.## ##.## ##### 
+         ##### #..## ##..# ##..# ##### 
+92tt9  X ##### ..#.. ..#.. ..#.. ##### X 
+         ##### ##..# #..## #..## ##### 
+         ##### ##.## ##.## ##.## ##### 
+
+         ##.## ##### ##.## ##### ##.## 
+         #..## ##### #..## ##### ##..# 
+2929t  X ..#.. ##### ..#.. ##### ..#.. X
+         ##..# ##### ##..# ##### #..## 
+         ##.## ##### ##.## ##### ##.## 
+
+         ##.## ##.## ##.## ##.## ##.## 
+         ##.## ##.## ##..# #..## ##.## 
+TTt2T W* ..... ..... ..#.. ..#.. ..... *E
+         ##.## ##.## #..## ##..# ##.## 
+         ##.## ##.## ##.## ##.## ##.## 
+
+         ##.## ##.## ##.## ##.## ##### 
+         ##..# ##..# ##..# #..## ##### 
+ttt29  X ..#.. ..#.. ..#.. ..#.. ##### X
+         #..## #..## #..## ##..# ##### 
+         ##.## ##.## ##.## ##.## ##### 
+
+         ##### ##### ##.## ##### ##.## 
+         ##### ##### ##..# ##### ##..# 
+99t9t  X ##### ##### ..#.. ##### ..#.. X
+         ##### ##### #..## ##### #..## 
+         ##### ##### ##.## ##### ##.## 
+           X     X     X     X     X
+                       S
+
+This is great! The example shows that the expansion only has the
+middle doors as a reachable door. These are marked with an "*".
+For all the other possible door positions, no working route
+exists. These are marked with an "X".
+
+N and S are blocked in this example, but my assumption is that
+these are open in some other room recursions.
+
+# Compress!
+
+This might be a turtles-all-the-way-down situation. given the above
+one-level expansion of the example "T" room, we have one route between
+E and W, of 35 steps. That is a cost that we can work with for a basic
+A* path finder. When storing for this room {{"E","W"}: 35}, we have
+successfully described the cost for all traveling inside it.
+
+This is heavily based on my assumption from above. Fingers crossed
+that it is correct. I'd better start with a script that checks it,
+or that verifies during my processing. If the assumption is off,
+all collapses.
+
+Update: the script ./part1_check_door_positions.py does one level
+of expansion in brute-force mode, and checks where the exits end
+up in the next recursion level. And good news: they always appear
+N, E, S and W. Never one of the other possible sides. Thanks for
+that Advent of Code, saves me some serious headaches.
+
