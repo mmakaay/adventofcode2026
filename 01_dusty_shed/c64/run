@@ -1,0 +1,37 @@
+#!/bin/bash
+#
+# Build part1 (BASIC and assembly), put both on a disk with the input, start VICE.
+#
+#   ./run              run the assembly version on ../input.txt
+#   ./run bas          run the BASIC version
+#   ./run asm -warp    anything after the version goes to x64sc
+#   INPUT=../example.txt ./run
+#
+set -euo pipefail
+
+cd "$(dirname "$0")"
+
+version="${1:-asm}"
+[ $# -gt 0 ] && shift
+case "$version" in
+    asm) program=part1asm ;;
+    bas) program=part1bas ;;
+    *) echo "usage: $0 [asm|bas] [x64sc options...]" >&2; exit 2 ;;
+esac
+
+input="${INPUT:-../input.txt}"
+build=build
+mkdir -p "$build"
+
+petcat -w2 -o "$build/part1bas.prg" -- part1.bas
+cl65 -t c64 -C c64-asm.cfg -u __EXEHDR__ -o "$build/part1asm.prg" -l "$build/part1asm.lst" part1.asm
+rm -f part1.o
+tr '\n' '\r' < "$input" > "$build/input.seq"
+
+c1541 -format shed,01 d64 "$build/shed.d64" \
+    -write "$build/part1bas.prg" part1bas \
+    -write "$build/part1asm.prg" part1asm \
+    -write "$build/input.seq" input,s \
+    > /dev/null
+
+x64sc -autostart "$build/shed.d64:$program" "$@"
